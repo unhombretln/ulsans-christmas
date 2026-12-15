@@ -15,6 +15,12 @@ async function ulsansIds() {
 
 module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  // ?raw=matches|clubs -> the tournament page as served, for checking the parser against the real layout.
+  const RAW = { matches: 'matches.aspx?id=' + TOURNAMENT + '&d=' + DAY, clubs: 'clubs.aspx?id=' + TOURNAMENT, draws: 'draws.aspx?id=' + TOURNAMENT, players: 'players.aspx?id=' + TOURNAMENT };
+  if (req.query && RAW[req.query.raw]) {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    try { return res.end(await fetchPage(RAW[req.query.raw])); } catch (e) { res.statusCode = 502; return res.end('ERR ' + e.message); }
+  }
   try {
     const [html, club] = await Promise.all([
       fetchPage('matches.aspx?id=' + TOURNAMENT + '&d=' + DAY),
