@@ -1,14 +1,13 @@
-// node test/parse.test.js — checks the parser on a hand-made page in the layout tournamentsoftware uses.
+// node test/parse.test.js — checks the parser on a saved schedule page of Victor Cup I (12.12.2026, Lenne).
 const fs = require('fs'), path = require('path'), assert = require('assert');
-const { parseMatchList } = require('../lib/parse');
-const ms = parseMatchList(fs.readFileSync(path.join(__dirname, 'fixture-matches.html'), 'utf8'));
-assert.strictEqual(ms.length, 3);
-assert.deepStrictEqual(ms[0].a, ['Ivan Ivanov', 'Mart Tamm']);
-assert.deepStrictEqual(ms[0].bid, [21, 22]);
-assert.deepStrictEqual(ms[0].sets, [[21, 15], [18, 21], [21, 19]]);
-assert.strictEqual(ms[0].w, 1);
-assert.strictEqual(ms[0].ev, 'MD'); assert.strictEqual(ms[0].league, 'II liiga');
-assert.strictEqual(ms[0].court, '3'); assert.strictEqual(ms[0].time, '09:00');
-assert.strictEqual(ms[1].ev, 'XD'); assert.strictEqual(ms[1].league, 'Rahvaliiga'); assert.strictEqual(ms[1].w, 0);
-assert.strictEqual(ms[2].league, 'Esiliiga'); assert.strictEqual(ms[2].court, null);
-console.log('ok', JSON.stringify(ms[0]));
+const { parseMatchList, ulsansClub } = require('../lib/parse');
+const ms = parseMatchList(fs.readFileSync(path.join(__dirname, 'sample-victor-20261212.html'), 'utf8'));
+assert.strictEqual(ms.length, 83);
+const m = ms[0];
+assert.deepStrictEqual([m.time, m.court, m.ev, m.league, m.round], ['10:00', '1', 'MD', 'II liiga', 'Round 3']);
+assert.deepStrictEqual(m.a, ['Emil Tarbe', 'Kristjan Van De Runstraat']);
+assert.deepStrictEqual(m.sets, [[21, 11], [21, 8]]);
+assert.strictEqual(m.w, 1);
+assert.ok(ms.every(x => x.time && x.court && x.w && x.sets.length && x.ev && x.league));
+assert.strictEqual(ulsansClub(ms, require('../lib/roster.json')), 11);
+console.log('ok', ms.length, 'matches');

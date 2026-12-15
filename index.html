@@ -67,7 +67,8 @@ h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--coral);animation
 .ct b{color:var(--fg)}
 .draw{grid-column:2/4;font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .ev{font:700 11px/1 var(--f-body);letter-spacing:.06em;padding:4px 6px;border-radius:5px;background:var(--surface-2);color:var(--fg)}
-.pairs{grid-column:2/3;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pairs{grid-column:2/4;display:flex;flex-direction:column;gap:6px;min-width:0}
+.side{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .pair{display:flex;flex-direction:column;line-height:1.25}
 .pair .p{display:flex;align-items:center;gap:6px;font-size:15px}
 .pair.win .p{font-weight:700}
@@ -76,10 +77,9 @@ h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--coral);animation
 .star.on{color:var(--gold)}
 .p.us::after{content:"U";font:700 9px/1 var(--f-body);color:#fff;background:var(--blue);border-radius:3px;padding:2px 3px}
 .p.fav{color:var(--gold)}
-.score{grid-column:3/4;grid-row:2/3;display:flex;flex-direction:column;gap:6px;font-variant-numeric:tabular-nums;text-align:right}
-.score .row{display:flex;gap:6px;justify-content:flex-end;font:600 15px/1.25 var(--f-body);min-height:1.25em}
-.score .row span{min-width:20px;text-align:center}
-.score .row .w{color:var(--green)}
+.score{display:flex;gap:6px;flex:none;font:600 15px/1.25 var(--f-body);font-variant-numeric:tabular-nums}
+.score span{min-width:20px;text-align:center}
+.score .w{color:var(--green)}
 .note{grid-column:2/4;font-size:12px;color:var(--coral)}
 .vs{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
 .empty{padding:22px 16px;text-align:center;color:var(--muted)}
@@ -165,24 +165,26 @@ const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/
 const nowHM = () => new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Tallinn',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
 const todayTLL = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Tallinn'}).format(new Date());
 
-function isOurs(m){ const c = new Set((st.data&&st.data.club)||[]); return [...m.aid,...m.bid].some(id=>c.has(id)); }
+const CLUB = () => st.data && st.data.club;
+function isOurs(m){ const c = CLUB(); return c != null && [...m.ac,...m.bc].includes(c); }
 function isFav(m){ return [...m.a,...m.b].some(n=>st.fav.has(n)); }
 function done(m){ return m.w>0 || !!m.note; }
 // "On court": the match has a court, no result yet, and its planned time has come (on match day).
-function live(m){ return !done(m) && m.court && todayTLL()==='2026-12-19' && m.time && m.time<=nowHM(); }
+function live(m){ return !done(m) && (m.live || (m.court && todayTLL()==='2026-12-19' && m.time && m.time<=nowHM())); }
 
-function pairHtml(names, ids, cls){
-  const club = new Set((st.data&&st.data.club)||[]);
-  return `<div class="pair ${cls}">${names.map((n,i)=>`<span class="p${club.has(ids[i])?' us':''}${st.fav.has(n)?' fav':''}"><button class="star${st.fav.has(n)?' on':''}" data-n="${esc(n)}" aria-label="★">${st.fav.has(n)?'★':'☆'}</button>${esc(n)}</span>`).join('')||'<span class="p">—</span>'}</div>`;
+function pairHtml(names, clubs, cls){
+  const club = CLUB();
+  return `<div class="pair ${cls}">${names.map((n,i)=>`<span class="p${club!=null&&clubs[i]===club?' us':''}${st.fav.has(n)?' fav':''}"><button class="star${st.fav.has(n)?' on':''}" data-n="${esc(n)}" aria-label="★">${st.fav.has(n)?'★':'☆'}</button>${esc(n)}</span>`).join('')||'<span class="p">—</span>'}</div>`;
 }
+// "SP III liiga - SP III liiga 3.koht" -> "III liiga · 3.koht"; "MP II liiga - Group C" -> "II liiga - Group C"
+function drawName(d){ d=String(d||'').replace(/^(MP|NP|SP)\s+/,''); const m=d.match(/^(.+?) - (?:MP|NP|SP)\s+(.+)$/); return m ? (m[2].startsWith(m[1]) ? m[1]+' · '+m[2].slice(m[1].length).trim() : m[1]+' · '+m[2]) : d; }
 function card(m){
   const wa = m.w===1?'win':m.w===2?'lose':'', wb = m.w===2?'win':m.w===1?'lose':'';
   const row = i => m.sets.map(s=>`<span class="${s[i]>s[1-i]?'w':''}">${s[i]}</span>`).join('');
   return `<div class="card m${live(m)?' live':''}${isOurs(m)?' ours':''}">
     <div><div class="t">${esc(m.time||'—')}</div>${m.court?`<div class="ct">${t('court')} <b>${esc(m.court)}</b></div>`:''}</div>
-    <div class="draw">${m.ev?`<span class="ev">${m.ev}</span>`:''}${esc((m.draw||'').replace(/^(MD|WD|XD|MS|WS)\s+/,''))}</div>
-    <div class="pairs">${pairHtml(m.a,m.aid,wa)}${pairHtml(m.b,m.bid,wb)}</div>
-    <div class="score"><div class="row">${row(0)}</div><div class="row">${row(1)}</div></div>
+    <div class="draw">${m.ev?`<span class="ev">${m.ev}</span>`:''}${esc(drawName(m.draw))}${m.round?' · '+esc(m.round):''}</div>
+    <div class="pairs"><div class="side">${pairHtml(m.a,m.ac,wa)}<div class="score">${row(0)}</div></div><div class="side">${pairHtml(m.b,m.bc,wb)}<div class="score">${row(1)}</div></div></div>
     ${m.note?`<div class="note">${esc(m.note)}</div>`:''}
   </div>`;
 }
