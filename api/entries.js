@@ -1,7 +1,5 @@
 // GET /api/entries -> every registered pair of the tournament, by event (MD/WD/XD × league).
-// Players known from the Ulsans roster are marked; the page adds the rest by club id once matches exist.
 const { TOURNAMENT, fetchPage, parseEvents, parseEntries, classify } = require('../lib/parse');
-const ROSTER = new Set(require('../lib/roster.json').map(n => n.toLowerCase()));
 
 async function inBatches(items, size, fn) {
   const out = [];
@@ -15,7 +13,7 @@ module.exports = async (req, res) => {
     const events = parseEvents(await fetchPage('sport/events.aspx?id=' + TOURNAMENT));
     const list = await inBatches(events, 6, async e => {
       const entries = parseEntries(await fetchPage('sport/event.aspx?id=' + TOURNAMENT + '&event=' + e.id));
-      return { ...e, ...classify(e.name), entries: entries.map(x => ({ ...x, us: x.names.map(n => ROSTER.has(n.toLowerCase())) })) };
+      return { ...e, ...classify(e.name), entries };
     });
     // Entries change only until 16.12; one copy for everyone for 10 minutes.
     res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=600');
