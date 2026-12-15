@@ -11,3 +11,14 @@ assert.strictEqual(m.w, 1);
 assert.ok(ms.every(x => x.time && x.court && x.w && x.sets.length && x.ev && x.league));
 assert.strictEqual(ulsansClub(ms, require('../lib/roster.json')), 11);
 console.log('ok', ms.length, 'matches');
+
+const { parseEvents, parseEntries, classify } = require('../lib/parse');
+const evs = parseEvents(fs.readFileSync(path.join(__dirname, 'sample-events.html'), 'utf8'));
+assert.strictEqual(evs.length, 18);
+assert.deepStrictEqual(classify('NP 2. liiga'), { ev: 'WD', league: 'II liiga' });
+assert.deepStrictEqual(classify('SP Meistriliiga'), { ev: 'XD', league: 'Meistriliiga' });
+const en = parseEntries(fs.readFileSync(path.join(__dirname, 'sample-event.html'), 'utf8'));
+assert.strictEqual(en.length, 3);
+assert.deepStrictEqual(en[1].names, ['Dmitri Fjodorov', 'Roman Pankin']);
+assert.strictEqual(en[1].status, 'Maindraw');
+console.log('ok entries');
