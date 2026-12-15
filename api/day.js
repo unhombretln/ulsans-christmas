@@ -1,0 +1,33 @@
+// GET /api/day -> every match of 19.12 (time, court, draw, both pairs, set scores, winner)
+// plus the player ids of Ulsans SK, so the page can show "our" matches.
+const { TOURNAMENT, DAY, fetchPage, parseMatchList, parseClubs, playerIds } = require('../lib/parse');
+
+let clubCache = null; // { at, ids } — club lineup changes rarely, keep it 10 minutes per instance
+
+async function ulsansIds() {
+  if (clubCache && Date.now() - clubCache.at < 600000) return clubCache.ids;
+  const clubs = parseClubs(await fetchPage('clubs.aspx?id=' + TOURNAMENT));
+  const c = clubs.find(x => /ulsans/i.test(x.name));
+  const ids = c ? playerIds(await fetchPage('club.aspx?id=' + TOURNAMENT + '&cid=' + c.id)) : [];
+  clubCache = { at: Date.now(), ids, cid: c ? c.id : null };
+  return ids;
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  try {
+    const [html, club] = await Promise.all([
+      fetchPage('matches.aspx?id=' + TOURNAMENT + '&d=' + DAY),
+      ulsansIds().catch(() => []),
+    ]);
+    const matches = parseMatchList(html);
+    // One copy for everyone for 60 s: the tournament site sees at most ~1 request a minute.
+    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=60');
+    const version = process.env.VERCEL_GIT_COMMIT_SHA || null;
+    res.end(JSON.stringify({ ok: true, fetched: new Date().toISOString(), version, club, matches }));
+  } catch (e) {
+    res.setHeader('Cache-Control', 'public, s-maxage=20');
+    res.statusCode = 502;
+    res.end(JSON.stringify({ ok: false, error: String(e.message || e) }));
+  }
+};
