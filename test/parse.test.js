@@ -21,3 +21,11 @@ assert.strictEqual(en.length, 3);
 assert.deepStrictEqual(en[1].names, ['Dmitri Fjodorov', 'Roman Pankin']);
 assert.strictEqual(en[1].status, 'Maindraw');
 console.log('ok entries');
+
+// Real schedule of Ulsans Christmas (published 17.12): 219 matches, playoff slots, capitals fixed.
+const xs = parseMatchList(fs.readFileSync(path.join(__dirname, 'sample-xmas-20261219.html'), 'utf8'));
+assert.strictEqual(xs.length, 219);
+assert.deepStrictEqual(xs[0].a, ['Dmitri Fjodorov', 'Roman Pankin']);
+assert.ok(xs.some(m => m.as === 'Group B #1'));
+assert.ok(!xs.some(m => /Lenne/.test(m.as || '') || /Lenne/.test(m.bs || '')));
+console.log('ok xmas schedule');

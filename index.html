@@ -45,7 +45,7 @@ header .wrap{position:relative;display:flex;align-items:center;gap:12px;padding-
 .iconbtn{width:36px;height:36px;border-radius:8px;border:1px solid var(--head-line);background:transparent;color:var(--head-fg);display:grid;place-items:center;cursor:pointer}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 main .wrap{display:flex;flex-direction:column;gap:12px;padding-block:14px 32px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--glass);backdrop-filter:blur(2px);border-radius:10px;padding:4px;gap:4px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--glass);backdrop-filter:blur(2px);border-radius:10px;padding:4px;gap:4px}
 .seg button{border:0;background:transparent;color:var(--on-bg-muted);font:600 13.5px/1.2 var(--f-body);padding:9px 2px;border-radius:7px;cursor:pointer}
 .seg button[aria-selected="true"]{background:#fff;color:#1A3A8F;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .filters{display:flex;gap:8px;flex-wrap:wrap}
@@ -93,6 +93,17 @@ h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--coral);animation
 .ent li .n{width:20px;flex:none;color:var(--muted);font-size:12.5px;padding-top:2px;text-align:right}
 .ent .stt{margin-left:auto;font-size:11.5px;color:var(--coral)}
 .sum{font-size:13.5px;color:var(--on-bg);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.gt th{font:600 10.5px/1 var(--f-body);text-transform:uppercase;letter-spacing:.03em;color:var(--muted);text-align:center;padding:6px 3px;white-space:nowrap}
+.gt th:nth-child(2){text-align:left}
+.gt td{border-top:1px solid var(--line);padding:7px 3px;text-align:center;vertical-align:middle;white-space:nowrap}
+.gt td.pl{white-space:normal}
+.gt td.pl{text-align:left;line-height:1.25}
+.gt td.pos{color:var(--muted);width:20px}
+.gt td.w{font-weight:700}
+.gt tr.fav td.pl{color:var(--gold)}
+.gnote{font-size:12px;color:var(--on-bg-muted);margin:2px 0 0}
+.slot{color:var(--muted);font-style:italic}
 .foot{font-size:12px;color:var(--on-bg-muted);text-align:center;margin-top:10px}
 .foot a{color:#fff}
 </style>
@@ -144,6 +155,7 @@ h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--coral);animation
   <div class="wrap">
     <div class="seg" role="tablist">
       <button type="button" role="tab" data-v="all" id="v-all"></button>
+      <button type="button" role="tab" data-v="groups" id="v-groups"></button>
       <button type="button" role="tab" data-v="fav" id="v-fav"></button>
       <button type="button" role="tab" data-v="players" id="v-players"></button>
     </div>
@@ -160,17 +172,17 @@ h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--coral);animation
 
 <script>
 const T = {
-  ru: { players:'Игроки', pairs:'пар', ppl:'игроков', reserve:'запас', noEnt:'Заявок пока нет', all:'Все игры', fav:'★ Мои', any:'Все лиги', search:'Поиск игрока…', src:'Сайт турнира ↗',
+  ru: { groups:'Группы', gPair:'Пара', gP:'И', gWL:'В–П', gG:'Геймы', gPts:'Очки', gNote:'Места посчитаны по победам, затем по разнице геймов и очков. Официальные места — на сайте турнира.', players:'Игроки', pairs:'пар', ppl:'игроков', reserve:'запас', noEnt:'Заявок пока нет', all:'Матчи', fav:'★ Мои', any:'Все лиги', search:'Поиск игрока…', src:'Сайт турнира ↗',
     upd:'Обновлено', live:'Сейчас на кортах', next:'Дальше', done:'Сыграно', court:'Корт',
     noData:'Расписания пока нет', noDataTxt:'Организаторы опубликуют сетки и расписание 17.12. Страница подхватит их сама.',
     none:'Ничего не найдено', noFav:'Отметь игроков звёздочкой ☆ — их матчи появятся здесь.',
     err:'Не удалось обновить, показываю последние данные', hint:'☆ рядом с именем — добавить игрока в «Мои». Данные обновляются каждую минуту.' },
-  et: { players:'Mängijad', pairs:'paari', ppl:'mängijat', reserve:'reserv', noEnt:'Registreerimisi veel pole', all:'Kõik mängud', fav:'★ Minu', any:'Kõik liigad', search:'Otsi mängijat…', src:'Turniiri leht ↗',
+  et: { groups:'Alagrupid', gPair:'Paar', gP:'M', gWL:'V–K', gG:'Geimid', gPts:'Punktid', gNote:'Kohad on arvutatud võitude, siis geimide ja punktide vahe järgi. Ametlikud kohad on turniiri lehel.', players:'Mängijad', pairs:'paari', ppl:'mängijat', reserve:'reserv', noEnt:'Registreerimisi veel pole', all:'Mängud', fav:'★ Minu', any:'Kõik liigad', search:'Otsi mängijat…', src:'Turniiri leht ↗',
     upd:'Uuendatud', live:'Praegu väljakul', next:'Järgmised', done:'Mängitud', court:'Väljak',
     noData:'Ajakava veel pole', noDataTxt:'Korraldajad avaldavad tabelid ja ajakava 17.12. Leht võtab need ise üles.',
     none:'Midagi ei leitud', noFav:'Märgi mängijad tärniga ☆ — nende mängud ilmuvad siia.',
     err:'Uuendamine ebaõnnestus, näitan viimaseid andmeid', hint:'☆ nime kõrval — lisa mängija „Minu“ alla. Andmed uuenevad iga minut.' },
-  en: { players:'Players', pairs:'pairs', ppl:'players', reserve:'reserve', noEnt:'No entries yet', all:'All matches', fav:'★ Mine', any:'All leagues', search:'Search player…', src:'Tournament site ↗',
+  en: { groups:'Groups', gPair:'Pair', gP:'P', gWL:'W–L', gG:'Games', gPts:'Points', gNote:'Places count wins, then game and point difference. Official places are on the tournament site.', players:'Players', pairs:'pairs', ppl:'players', reserve:'reserve', noEnt:'No entries yet', all:'Matches', fav:'★ Mine', any:'All leagues', search:'Search player…', src:'Tournament site ↗',
     upd:'Updated', live:'On court now', next:'Coming up', done:'Played', court:'Court',
     noData:'No schedule yet', noDataTxt:'The organisers publish draws and the schedule on 17.12. This page picks them up by itself.',
     none:'Nothing found', noFav:'Star players with ☆ and their matches show up here.',
@@ -180,7 +192,7 @@ const LEAGUES = ['Meistriliiga','Esiliiga','II liiga','III liiga','IV liiga','Ra
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{try{return JSON.parse(localStorage.getItem('xmas.'+k))??d}catch{return d}}, set:(k,v)=>localStorage.setItem('xmas.'+k,JSON.stringify(v)) };
 const st = { lang: store.get('lang', (navigator.language||'').startsWith('et')?'et':(navigator.language||'').startsWith('en')?'en':'ru'),
-  view: new URLSearchParams(location.search).get('v') || (v=>['all','fav','players'].includes(v)?v:'all')(store.get('view','all')), ev: store.get('ev',''), league: store.get('league',''), q:'',
+  view: new URLSearchParams(location.search).get('v') || (v=>['all','groups','fav','players'].includes(v)?v:'all')(store.get('view','all')), ev: store.get('ev',''), league: store.get('league',''), q:'',
   fav: new Set(store.get('fav',[])), data:null, error:false, ent:null, entAt:0 };
 const t = k => T[st.lang][k];
 const esc = s => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -195,7 +207,8 @@ function done(m){ return m.w>0 || !!m.note; }
 // "On court": the match has a court, no result yet, and its planned time has come (on match day).
 function live(m){ return !done(m) && (m.live || (m.court && todayTLL()==='2026-12-19' && m.time && m.time<=nowHM())); }
 
-function pairHtml(names, cls){
+function pairHtml(names, cls, slot){
+  if (!names.length && slot) return `<div class="pair"><span class="p slot">${esc(slot)}</span></div>`;
   return `<div class="pair ${cls}">${names.map((n,i)=>`<span class="p${st.fav.has(n)?' fav':''}"><button class="star${st.fav.has(n)?' on':''}" data-n="${esc(n)}" aria-label="★">${st.fav.has(n)?'★':'☆'}</button>${esc(n)}</span>`).join('')||'<span class="p">—</span>'}</div>`;
 }
 // "SP III liiga - SP III liiga 3.koht" -> "III liiga · 3.koht"; "MP II liiga - Group C" -> "II liiga - Group C"
@@ -206,7 +219,7 @@ function card(m){
   return `<div class="card m${live(m)?' live':''}">
     <div><div class="t">${esc(m.time||'—')}</div>${m.court?`<div class="ct">${t('court')} <b>${esc(m.court)}</b></div>`:''}</div>
     <div class="draw">${m.ev?`<span class="ev">${m.ev}</span>`:''}${esc(drawName(m.draw))}${m.round?' · '+esc(m.round):''}</div>
-    <div class="pairs"><div class="side">${pairHtml(m.a,wa)}<div class="score">${row(0)}</div></div><div class="side">${pairHtml(m.b,wb)}<div class="score">${row(1)}</div></div></div>
+    <div class="pairs"><div class="side">${pairHtml(m.a,wa,m.as)}<div class="score">${row(0)}</div></div><div class="side">${pairHtml(m.b,wb,m.bs)}<div class="score">${row(1)}</div></div></div>
     ${m.note?`<div class="note">${esc(m.note)}</div>`:''}
   </div>`;
 }
@@ -214,11 +227,12 @@ function card(m){
 function render(){
   document.documentElement.lang = st.lang;
   ['et','ru','en'].forEach(l=>$('l-'+l).setAttribute('aria-pressed', l===st.lang));
-  ['all','fav','players'].forEach(v=>{ $('v-'+v).textContent=t(v); $('v-'+v).setAttribute('aria-selected', v===st.view); });
+  ['all','groups','fav','players'].forEach(v=>{ $('v-'+v).textContent=t(v); $('v-'+v).setAttribute('aria-selected', v===st.view); });
   $('q').placeholder = t('search'); $('src').textContent = t('src'); $('hint').textContent = t('hint');
   $('league').innerHTML = `<option value="">${t('any')}</option>` + LEAGUES.map(l=>`<option${l===st.league?' selected':''}>${l}</option>`).join('');
   $('evs').innerHTML = ['', 'MD','WD','XD'].map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===st.ev}">${e||'MD · WD · XD'}</button>`).join('');
   if (st.view==='players') return renderPlayers();
+  if (st.view==='groups') return renderGroups();
   const d = st.data;
   $('upd').textContent = d ? (st.error ? t('err') : t('upd')) + ' ' + new Date(d.fetched).toLocaleTimeString('et-EE',{timeZone:'Europe/Tallinn',hour:'2-digit',minute:'2-digit'}) : '';
   const L = $('list');
@@ -258,6 +272,40 @@ function renderPlayers(){
     v.list.map((e,k)=>`<li><span class="n">${k+1}</span><div class="pair">${e.names.map((n,i)=>`<span class="p${st.fav.has(n)?' fav':''}"><button class="star${st.fav.has(n)?' on':''}" data-n="${esc(n)}" aria-label="★">${st.fav.has(n)?'★':'☆'}</button>${esc(n)}</span>`).join('')}</div>${e.status&&!/main/i.test(e.status)?`<span class="stt">${esc(/reserve/i.test(e.status)?t('reserve'):e.status)}</span>`:''}</li>`).join('')
   }</ol></div>`).join('');
 }
+// Groups tab: round-robin draws (everything that is not a "Position" playoff), standings from the results so far.
+function standings(ms){
+  const T = new Map();
+  const team = (ids,names) => { const k=ids.slice().sort((x,y)=>x-y).join('-'); if(!T.has(k)) T.set(k,{k,names,p:0,w:0,l:0,gw:0,gl:0,pw:0,pl:0}); return T.get(k); };
+  for (const m of ms) {
+    if (!m.a.length || !m.b.length) continue;
+    const A=team(m.aid,m.a), B=team(m.bid,m.b);
+    if (!m.w) continue;
+    A.p++; B.p++; (m.w===1?A:B).w++; (m.w===1?B:A).l++;
+    for (const [x,y] of m.sets) { A.pw+=x; A.pl+=y; B.pw+=y; B.pl+=x; if(x>y){A.gw++;B.gl++} else if(y>x){B.gw++;A.gl++} }
+  }
+  return [...T.values()].sort((x,y)=>(y.w-x.w)||((y.gw-y.gl)-(x.gw-x.gl))||((y.pw-y.pl)-(x.pw-x.pl))||x.names.join().localeCompare(y.names.join()));
+}
+function renderGroups(){
+  const L=$('list'), d=st.data;
+  $('upd').textContent = d ? t('upd')+' '+new Date(d.fetched).toLocaleTimeString('et-EE',{timeZone:'Europe/Tallinn',hour:'2-digit',minute:'2-digit'}) : '';
+  if (!d) { L.innerHTML=''; return; }
+  if (!d.matches.length) { L.innerHTML = `<div class="card empty"><b>${t('noData')}</b>${t('noDataTxt')}</div>`; return; }
+  const q=norm(st.q), by=new Map();
+  d.matches.filter(m=>m.draw && !/Position/i.test(m.draw) && (!st.ev||m.ev===st.ev) && (!st.league||m.league===st.league))
+    .forEach(m=>{ if(!by.has(m.draw)) by.set(m.draw,{ev:m.ev,league:m.league,ms:[]}); by.get(m.draw).ms.push(m); });
+  const groups=[...by.entries()].map(([name,g])=>({name,...g,rows:standings(g.ms)}))
+    .filter(g=>!q||g.rows.some(r=>r.names.some(n=>norm(n).includes(q))))
+    .sort((a,b)=>(EVO[a.ev]-EVO[b.ev])||(LEAGUES.indexOf(a.league)-LEAGUES.indexOf(b.league))||a.name.localeCompare(b.name));
+  if (!groups.length) { L.innerHTML=`<div class="card empty">${t('none')}</div>`; return; }
+  L.innerHTML = `<p class="gnote">${t('gNote')}</p>` + groups.map(g=>{
+    const played=g.ms.filter(m=>m.w).length;
+    return `<div class="card ent" style="margin-top:10px"><h4><span class="ev">${g.ev||''}</span>${esc(drawName(g.name))}<small>${played}/${g.ms.length}</small></h4>
+    <table class="gt"><thead><tr><th></th><th>${t('gPair')}</th><th>${t('gP')}</th><th>${t('gWL')}</th><th>${t('gG')}</th><th>${t('gPts')}</th></tr></thead><tbody>${
+      g.rows.map((r,i)=>`<tr class="${r.names.some(n=>st.fav.has(n))?'fav':''}"><td class="pos">${r.p?i+1:''}</td><td class="pl">${r.names.map(esc).join('<br>')}</td><td>${r.p}</td><td class="w">${r.w}–${r.l}</td><td>${r.gw}:${r.gl}</td><td>${r.pw-r.pl>0?'+':''}${r.pw-r.pl}</td></tr>`).join('')
+    }</tbody></table></div>`;
+  }).join('');
+}
+
 async function loadEntries(force){
   if (!force && st.ent && Date.now()-st.entAt < 600000) return;
   try { const j = await (await fetch('/api/entries')).json(); if (j.ok) { st.ent=j; st.entAt=Date.now(); } } catch(e) {}
