@@ -173,17 +173,17 @@ h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--coral);animation
 
 <script>
 const T = {
-  ru: { groups:'Группы', gPair:'Пара', gP:'И', gWL:'В–П', gG:'Геймы', gPts:'Очки', gNote:'Места посчитаны по победам, затем по разнице геймов и очков. Официальные места — на сайте турнира.', players:'Игроки', pairs:'пар', ppl:'игроков', reserve:'запас', noEnt:'Заявок пока нет', all:'Матчи', fav:'★ Мои', any:'Все лиги', search:'Поиск игрока…', src:'Сайт турнира ↗',
+  ru: { groups:'Группы', gPair:'Пара', gP:'И', gWL:'В–П', gG:'Геймы', gPts:'Очки', gNote:'Места по правилам BWF: победы, при равенстве двух пар — личная встреча, трёх и больше — разница геймов, затем очков. Официальные места — на сайте турнира.', players:'Игроки', pairs:'пар', ppl:'игроков', reserve:'запас', noEnt:'Заявок пока нет', all:'Матчи', fav:'★ Мои', any:'Все лиги', search:'Поиск игрока…', src:'Сайт турнира ↗',
     upd:'Обновлено', live:'Сейчас на кортах', next:'Дальше', done:'Сыграно', court:'Корт',
     noData:'Расписания пока нет', noDataTxt:'Организаторы сейчас не показывают сетки и расписание. Как только они появятся на сайте турнира, страница подхватит их сама.',
     none:'Ничего не найдено', noFav:'Отметь игроков звёздочкой ☆ — их матчи появятся здесь.',
     err:'Не удалось обновить, показываю последние данные', hint:'☆ рядом с именем — добавить игрока в «Мои». Данные обновляются каждую минуту.' },
-  et: { groups:'Alagrupid', gPair:'Paar', gP:'M', gWL:'V–K', gG:'Geimid', gPts:'Punktid', gNote:'Kohad on arvutatud võitude, siis geimide ja punktide vahe järgi. Ametlikud kohad on turniiri lehel.', players:'Mängijad', pairs:'paari', ppl:'mängijat', reserve:'reserv', noEnt:'Registreerimisi veel pole', all:'Mängud', fav:'★ Minu', any:'Kõik liigad', search:'Otsi mängijat…', src:'Turniiri leht ↗',
+  et: { groups:'Alagrupid', gPair:'Paar', gP:'M', gWL:'V–K', gG:'Geimid', gPts:'Punktid', gNote:'Kohad BWF reeglite järgi: võidud, kahe võrdse paari puhul omavaheline mäng, kolme või enama puhul geimide, siis punktide vahe. Ametlikud kohad on turniiri lehel.', players:'Mängijad', pairs:'paari', ppl:'mängijat', reserve:'reserv', noEnt:'Registreerimisi veel pole', all:'Mängud', fav:'★ Minu', any:'Kõik liigad', search:'Otsi mängijat…', src:'Turniiri leht ↗',
     upd:'Uuendatud', live:'Praegu väljakul', next:'Järgmised', done:'Mängitud', court:'Väljak',
     noData:'Ajakava veel pole', noDataTxt:'Korraldajad ei näita praegu tabeleid ega ajakava. Kui need turniiri lehele ilmuvad, võtab see leht need ise üles.',
     none:'Midagi ei leitud', noFav:'Märgi mängijad tärniga ☆ — nende mängud ilmuvad siia.',
     err:'Uuendamine ebaõnnestus, näitan viimaseid andmeid', hint:'☆ nime kõrval — lisa mängija „Minu“ alla. Andmed uuenevad iga minut.' },
-  en: { groups:'Groups', gPair:'Pair', gP:'P', gWL:'W–L', gG:'Games', gPts:'Points', gNote:'Places count wins, then game and point difference. Official places are on the tournament site.', players:'Players', pairs:'pairs', ppl:'players', reserve:'reserve', noEnt:'No entries yet', all:'Matches', fav:'★ Mine', any:'All leagues', search:'Search player…', src:'Tournament site ↗',
+  en: { groups:'Groups', gPair:'Pair', gP:'P', gWL:'W–L', gG:'Games', gPts:'Points', gNote:'Places by BWF rules: wins; two tied pairs by head-to-head, three or more by game, then point difference. Official places are on the tournament site.', players:'Players', pairs:'pairs', ppl:'players', reserve:'reserve', noEnt:'No entries yet', all:'Matches', fav:'★ Mine', any:'All leagues', search:'Search player…', src:'Tournament site ↗',
     upd:'Updated', live:'On court now', next:'Coming up', done:'Played', court:'Court',
     noData:'No schedule yet', noDataTxt:'The organisers are not showing draws or the schedule right now. As soon as they are back on the tournament site, this page picks them up by itself.',
     none:'Nothing found', noFav:'Star players with ☆ and their matches show up here.',
@@ -284,7 +284,19 @@ function standings(ms){
     A.p++; B.p++; (m.w===1?A:B).w++; (m.w===1?B:A).l++;
     for (const [x,y] of m.sets) { A.pw+=x; A.pl+=y; B.pw+=y; B.pl+=x; if(x>y){A.gw++;B.gl++} else if(y>x){B.gw++;A.gl++} }
   }
-  return [...T.values()].sort((x,y)=>(y.w-x.w)||((y.gw-y.gl)-(x.gw-x.gl))||((y.pw-y.pl)-(x.pw-x.pl))||x.names.join().localeCompare(y.names.join()));
+  // BWF GCR 16.2: wins; two tied -> head-to-head; three+ tied -> game difference, then point difference
+  // (whenever exactly two remain tied, their head-to-head decides); still tied -> name order (instead of lots).
+  const h2h = (x,y) => { for (const m of ms) { if (!m.w || !m.a.length || !m.b.length) continue; const a=team(m.aid,m.a), b=team(m.bid,m.b);
+    if (a===x&&b===y) return m.w===1?-1:1; if (a===y&&b===x) return m.w===1?1:-1; } return 0; };
+  const keys = [r=>r.w, r=>r.gw-r.gl, r=>r.pw-r.pl];
+  const rank = (rows, lvl) => {
+    if (rows.length < 2) return rows;
+    if (rows.length === 2 && lvl > 0) { const h=h2h(rows[0],rows[1]); if (h) return h<0?rows:[rows[1],rows[0]]; }
+    if (lvl >= keys.length) return rows.sort((x,y)=>x.names.join().localeCompare(y.names.join()));
+    const by = new Map(); rows.forEach(r=>{ const v=keys[lvl](r); if(!by.has(v)) by.set(v,[]); by.get(v).push(r); });
+    return [...by.keys()].sort((a,b)=>b-a).flatMap(v=>rank(by.get(v), lvl+1));
+  };
+  return rank([...T.values()], 0);
 }
 function renderGroups(){
   const L=$('list'), d=st.data;
