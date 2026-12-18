@@ -27,9 +27,10 @@
   --blue:#4A7BFF;--cyan:#45BDF7;--coral:#FF5A43;--green:#3CCB7F;--gold:#F2B84B;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--shirt-deep);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.45}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--head)}
+:root{--sat:0px}@media (display-mode:standalone){:root{--sat:env(safe-area-inset-top,0px)}}
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--sat);z-index:10;background:var(--head)}
 .wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--head);color:var(--head-fg);overflow:hidden;border-bottom:3px solid var(--coral)}
+header{position:sticky;top:var(--sat);z-index:5;background:var(--head);color:var(--head-fg);overflow:hidden;border-bottom:3px solid var(--coral)}
 header .pattern{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .bgart{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 header .wrap{position:relative;display:flex;align-items:center;gap:12px;padding-block:12px}
