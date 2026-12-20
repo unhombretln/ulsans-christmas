@@ -103,6 +103,9 @@ h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--coral);animation
 .gt td.pos{color:var(--muted);width:20px}
 .gt td.w{font-weight:700}
 .gt tr.fav td.pl{color:var(--gold)}
+.gt td.pos.medal span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-weight:700;color:#1b1b1b}
+.gt tr.p1 td.pos span{background:#F2C94C}.gt tr.p2 td.pos span{background:#D5DBE3}.gt tr.p3 td.pos span{background:#E0A26B}
+.gt td.pos.sh{font-size:12px;width:34px}
 .gnote{font-size:12px;color:var(--on-bg-muted);margin:2px 0 0}
 .slot{color:var(--muted);font-style:italic}
 .foot{font-size:12px;color:var(--on-bg-muted);text-align:center;margin-top:10px}
@@ -158,7 +161,7 @@ h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--coral);animation
       <button type="button" role="tab" data-v="all" id="v-all"></button>
       <button type="button" role="tab" data-v="groups" id="v-groups"></button>
       <button type="button" role="tab" data-v="fav" id="v-fav"></button>
-      <button type="button" role="tab" data-v="players" id="v-players"></button>
+      <button type="button" role="tab" data-v="results" id="v-results"></button>
     </div>
     <div class="chips" id="evs"></div>
     <div class="filters">
@@ -173,17 +176,17 @@ h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--coral);animation
 
 <script>
 const T = {
-  ru: { groups:'Группы', gPair:'Пара', gP:'И', gWL:'В–П', gG:'Геймы', gPts:'Очки', gNote:'Места по правилам BWF: победы, при равенстве двух пар — личная встреча, трёх и больше — разница геймов, затем очков. Официальные места — на сайте турнира.', players:'Игроки', pairs:'пар', ppl:'игроков', reserve:'запас', noEnt:'Заявок пока нет', all:'Матчи', fav:'★ Мои', any:'Все лиги', search:'Поиск игрока…', src:'Сайт турнира ↗',
+  ru: { results:'Итоги', rNote:'Итоговые места: финалы и матчи за места, у кого не было матча за место — по таблице группы. «7–8» — места поделены (матча за 3-е место не было). В–П — победы и поражения за весь день.', rWait:'ещё играют', rDay:'День', groups:'Группы',  gPair:'Пара', gP:'И', gWL:'В–П', gG:'Геймы', gPts:'Очки', gNote:'Места по правилам BWF: победы, при равенстве двух пар — личная встреча, трёх и больше — разница геймов, затем очков. Официальные места — на сайте турнира.', players:'Игроки', pairs:'пар', ppl:'игроков', reserve:'запас', noEnt:'Заявок пока нет', all:'Матчи', fav:'★ Мои', any:'Все лиги', search:'Поиск игрока…', src:'Сайт турнира ↗',
     upd:'Обновлено', live:'Сейчас на кортах', next:'Дальше', done:'Сыграно', court:'Корт',
     noData:'Расписания пока нет', noDataTxt:'Организаторы сейчас не показывают сетки и расписание. Как только они появятся на сайте турнира, страница подхватит их сама.',
     none:'Ничего не найдено', noFav:'Отметь игроков звёздочкой ☆ — их матчи появятся здесь.',
     err:'Не удалось обновить, показываю последние данные', hint:'☆ рядом с именем — добавить игрока в «Мои». Данные обновляются каждую минуту.' },
-  et: { groups:'Alagrupid', gPair:'Paar', gP:'M', gWL:'V–K', gG:'Geimid', gPts:'Punktid', gNote:'Kohad BWF reeglite järgi: võidud, kahe võrdse paari puhul omavaheline mäng, kolme või enama puhul geimide, siis punktide vahe. Ametlikud kohad on turniiri lehel.', players:'Mängijad', pairs:'paari', ppl:'mängijat', reserve:'reserv', noEnt:'Registreerimisi veel pole', all:'Mängud', fav:'★ Minu', any:'Kõik liigad', search:'Otsi mängijat…', src:'Turniiri leht ↗',
+  et: { results:'Tulemused', rNote:'Lõplikud kohad: finaalid ja kohamängud, kohamänguta paarid alagrupi tabeli järgi. „7–8“ — jagatud koht (3. koha mängu polnud). V–K — päeva võidud ja kaotused.', rWait:'veel käib', rDay:'Päev', groups:'Alagrupid',  gPair:'Paar', gP:'M', gWL:'V–K', gG:'Geimid', gPts:'Punktid', gNote:'Kohad BWF reeglite järgi: võidud, kahe võrdse paari puhul omavaheline mäng, kolme või enama puhul geimide, siis punktide vahe. Ametlikud kohad on turniiri lehel.', players:'Mängijad', pairs:'paari', ppl:'mängijat', reserve:'reserv', noEnt:'Registreerimisi veel pole', all:'Mängud', fav:'★ Minu', any:'Kõik liigad', search:'Otsi mängijat…', src:'Turniiri leht ↗',
     upd:'Uuendatud', live:'Praegu väljakul', next:'Järgmised', done:'Mängitud', court:'Väljak',
     noData:'Ajakava veel pole', noDataTxt:'Korraldajad ei näita praegu tabeleid ega ajakava. Kui need turniiri lehele ilmuvad, võtab see leht need ise üles.',
     none:'Midagi ei leitud', noFav:'Märgi mängijad tärniga ☆ — nende mängud ilmuvad siia.',
     err:'Uuendamine ebaõnnestus, näitan viimaseid andmeid', hint:'☆ nime kõrval — lisa mängija „Minu“ alla. Andmed uuenevad iga minut.' },
-  en: { groups:'Groups', gPair:'Pair', gP:'P', gWL:'W–L', gG:'Games', gPts:'Points', gNote:'Places by BWF rules: wins; two tied pairs by head-to-head, three or more by game, then point difference. Official places are on the tournament site.', players:'Players', pairs:'pairs', ppl:'players', reserve:'reserve', noEnt:'No entries yet', all:'Matches', fav:'★ Mine', any:'All leagues', search:'Search player…', src:'Tournament site ↗',
+  en: { results:'Results', rNote:'Final places: finals and placement matches; pairs without one are placed by their group table. “7–8” means a shared place (no 3rd-place match). W–L counts the whole day.', rWait:'still playing', rDay:'Day', groups:'Groups',  gPair:'Pair', gP:'P', gWL:'W–L', gG:'Games', gPts:'Points', gNote:'Places by BWF rules: wins; two tied pairs by head-to-head, three or more by game, then point difference. Official places are on the tournament site.', players:'Players', pairs:'pairs', ppl:'players', reserve:'reserve', noEnt:'No entries yet', all:'Matches', fav:'★ Mine', any:'All leagues', search:'Search player…', src:'Tournament site ↗',
     upd:'Updated', live:'On court now', next:'Coming up', done:'Played', court:'Court',
     noData:'No schedule yet', noDataTxt:'The organisers are not showing draws or the schedule right now. As soon as they are back on the tournament site, this page picks them up by itself.',
     none:'Nothing found', noFav:'Star players with ☆ and their matches show up here.',
@@ -193,7 +196,7 @@ const LEAGUES = ['Meistriliiga','Esiliiga','II liiga','III liiga','IV liiga','Ra
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{try{return JSON.parse(localStorage.getItem('xmas.'+k))??d}catch{return d}}, set:(k,v)=>localStorage.setItem('xmas.'+k,JSON.stringify(v)) };
 const st = { lang: store.get('lang', (navigator.language||'').startsWith('et')?'et':(navigator.language||'').startsWith('en')?'en':'ru'),
-  view: new URLSearchParams(location.search).get('v') || (v=>['all','groups','fav','players'].includes(v)?v:'all')(store.get('view','all')), ev: store.get('ev',''), league: store.get('league',''), q:'',
+  view: (v=>v==='players'?'results':v)(new URLSearchParams(location.search).get('v')) || (v=>['all','groups','fav','results'].includes(v)?v:'all')(store.get('view','all')), ev: store.get('ev',''), league: store.get('league',''), q:'',
   fav: new Set(store.get('fav',[])), data:null, error:false, ent:null, entAt:0 };
 const t = k => T[st.lang][k];
 const esc = s => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -228,12 +231,13 @@ function card(m){
 function render(){
   document.documentElement.lang = st.lang;
   ['et','ru','en'].forEach(l=>$('l-'+l).setAttribute('aria-pressed', l===st.lang));
-  ['all','groups','fav','players'].forEach(v=>{ $('v-'+v).textContent=t(v); $('v-'+v).setAttribute('aria-selected', v===st.view); });
+  ['all','groups','fav','results'].forEach(v=>{ $('v-'+v).textContent=t(v); $('v-'+v).setAttribute('aria-selected', v===st.view); });
   $('q').placeholder = t('search'); $('src').textContent = t('src'); $('hint').textContent = t('hint');
   $('league').innerHTML = `<option value="">${t('any')}</option>` + LEAGUES.map(l=>`<option${l===st.league?' selected':''}>${l}</option>`).join('');
   $('evs').innerHTML = ['', 'MD','WD','XD'].map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===st.ev}">${e||'MD · WD · XD'}</button>`).join('');
   if (st.view==='players') return renderPlayers();
   if (st.view==='groups') return renderGroups();
+  if (st.view==='results') return renderResults();
   const d = st.data;
   $('upd').textContent = d ? (st.error ? t('err') : t('upd')) + ' ' + new Date(d.fetched).toLocaleTimeString('et-EE',{timeZone:'Europe/Tallinn',hour:'2-digit',minute:'2-digit'}) : '';
   const L = $('list');
@@ -317,6 +321,64 @@ function renderGroups(){
       g.rows.map((r,i)=>`<tr class="${r.names.some(n=>st.fav.has(n))?'fav':''}"><td class="pos">${r.p?i+1:''}</td><td class="pl">${r.names.map(esc).join('<br>')}</td><td>${r.p}</td><td class="w">${r.w}–${r.l}</td><td>${r.gw}:${r.gl}</td><td>${r.pw-r.pl>0?'+':''}${r.pw-r.pl}</td></tr>`).join('')
     }</tbody></table></div>`;
   }).join('');
+}
+
+// Results tab: final places per event + league, from the "Position X-Y" draws (finals, 3rd/4th matches, 3-pair semis)
+// with "Group A #1" slots resolved from our own group tables; pairs that played no placement match follow by group table.
+function finalPlaces(all){
+  const key=(ids,names)=>ids&&ids.length?ids.slice().sort((x,y)=>x-y).join('-'):'n:'+names.join('/');
+  const by=new Map();
+  for (const m of all) { if(!m.draw) continue; const k=m.ev+'|'+m.league; if(!by.has(k)) by.set(k,{ev:m.ev,league:m.league,ms:[]}); by.get(k).ms.push(m); }
+  return [...by.values()].map(L=>{
+    const draws=new Map(); L.ms.forEach(m=>{ if(!draws.has(m.draw)) draws.set(m.draw,[]); draws.get(m.draw).push(m); });
+    const groups=[...draws].filter(([n])=>!/Position/i.test(n)).map(([n,ms])=>({n,letter:(n.match(/Group\s+(\w+)$/i)||[])[1]||'',rows:standings(ms)}));
+    const pairs=new Map(), info=r=>{ if(!pairs.has(r.k)) pairs.set(r.k,{k:r.k,names:r.names,w:0,l:0,place:null,to:null,g:null}); return pairs.get(r.k); };
+    groups.forEach(g=>g.rows.forEach((r,i)=>{ const p=info(r); p.g={letter:g.letter,pos:i+1,w:r.w}; }));
+    const side=(m,s)=>{ const ids=s==='a'?m.aid:m.bid, nm=s==='a'?m.a:m.b, slot=s==='a'?m.as:m.bs;
+      if (nm.length) return info({k:key(ids,nm),names:nm});
+      const sm=String(slot||'').match(/Group\s+(\w+)\s*#(\d+)/i); if(!sm) return null;
+      const g=groups.find(x=>x.letter===sm[1]); const r=g&&g.rows[+sm[2]-1]; return r?info(r):null; };
+    for (const m of L.ms) { if(!m.w) continue; const A=side(m,'a'), B=side(m,'b'); if(!A||!B) continue; (m.w===1?A:B).w++; (m.w===1?B:A).l++; }
+    let done=true, maxTo=0;
+    const pos=[...draws].filter(([n])=>/Position/i.test(n));
+    // Places are numbered straight through: a "Position 5-8" draw with only 3 pairs follows right after the draw above it.
+    pos.sort((x,y)=>(+((x[0].match(/Position\s+0*(\d+)/i)||[])[1]||0))-(+((y[0].match(/Position\s+0*(\d+)/i)||[])[1]||0)));
+    for (const [n,ms] of pos) {
+      const parts=new Set(); ms.forEach(m=>['a','b'].forEach(x=>{ const p=side(m,x); if(p) parts.add(p); }));
+      const S=maxTo+1; maxTo+=parts.size;
+      const set=(p,a,b)=>{ if(p){ p.place=a; p.to=b||a; } };
+      const fin=ms.find(m=>/^final/i.test(m.round)), third=ms.find(m=>/3rd/i.test(m.round)), semis=ms.filter(m=>/semi/i.test(m.round));
+      if (!fin || !fin.w) { done=false; continue; }
+      const win=side(fin,fin.w===1?'a':'b'), los=side(fin,fin.w===1?'b':'a'); set(win,S); set(los,S+1);
+      if (third && third.w) { set(side(third,third.w===1?'a':'b'),S+2); set(side(third,third.w===1?'b':'a'),S+3); }
+      else { const sl=semis.filter(m=>m.w).map(m=>side(m,m.w===1?'b':'a')).filter(Boolean);
+        if (sl.length===1) set(sl[0],S+2); else if (sl.length>1) sl.forEach(p=>set(p,S+2,S+1+sl.length)); }
+    }
+    if (!pos.length) { // one group = final table
+      if (L.ms.some(m=>!m.w)) done=false;
+      groups.forEach(g=>g.rows.forEach((r,i)=>{ const p=pairs.get(r.k); p.place=p.to=i+1; }));
+    } else { // pairs with no placement match: after all ranges, by group place then wins
+      let nx=maxTo; [...pairs.values()].filter(p=>p.place==null).sort((a,b)=>((a.g?.pos||9)-(b.g?.pos||9))||((b.g?.w||0)-(a.g?.w||0))).forEach(p=>{ nx++; p.place=p.to=nx; });
+    }
+    const rows=[...pairs.values()].sort((a,b)=>(a.place-b.place)||a.names.join().localeCompare(b.names.join()));
+    return {...L,rows,done};
+  });
+}
+function renderResults(){
+  const Lst=$('list'), d=st.data;
+  $('upd').textContent = d ? t('upd')+' '+new Date(d.fetched).toLocaleTimeString('et-EE',{timeZone:'Europe/Tallinn',hour:'2-digit',minute:'2-digit'}) : '';
+  if (!d) { Lst.innerHTML=''; return; }
+  if (!d.matches.length) { Lst.innerHTML = `<div class="card empty"><b>${t('noData')}</b>${t('noDataTxt')}</div>`; return; }
+  const q=norm(st.q);
+  const res=finalPlaces(d.matches).filter(r=>(!st.ev||r.ev===st.ev)&&(!st.league||r.league===st.league))
+    .filter(r=>!q||r.rows.some(p=>p.names.some(n=>norm(n).includes(q))))
+    .sort((a,b)=>(EVO[a.ev]-EVO[b.ev])||(LEAGUES.indexOf(a.league)-LEAGUES.indexOf(b.league)));
+  if (!res.length) { Lst.innerHTML=`<div class="card empty">${t('none')}</div>`; return; }
+  Lst.innerHTML = `<p class="gnote">${t('rNote')}</p>` + res.map(r=>`<div class="card ent" style="margin-top:10px"><h4><span class="ev">${r.ev||''}</span>${esc(r.league)}<small>${r.done?r.rows.length+' '+t('pairs'):t('rWait')}</small></h4>
+    <table class="gt"><thead><tr><th></th><th>${t('gPair')}</th><th>${t('gWL')}</th></tr></thead><tbody>${
+      r.rows.map(p=>{ const sh=p.to!==p.place; const cls=[!sh&&p.place<=3?'p'+p.place:'', p.names.some(n=>st.fav.has(n))?'fav':''].join(' ');
+        return `<tr class="${cls}"><td class="pos${!sh&&p.place<=3?' medal':''}${sh?' sh':''}">${sh?p.place+'–'+p.to:`<span>${p.place}</span>`}</td><td class="pl">${p.names.map(esc).join('<br>')}</td><td class="w">${p.w}–${p.l}</td></tr>`; }).join('')
+    }</tbody></table></div>`).join('');
 }
 
 async function loadEntries(force){
