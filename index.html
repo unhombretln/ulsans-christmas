@@ -106,6 +106,12 @@ h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--coral);animation
 .gt td.pos.medal span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-weight:700;color:#1b1b1b}
 .gt tr.p1 td.pos span{background:#F2C94C}.gt tr.p2 td.pos span{background:#D5DBE3}.gt tr.p3 td.pos span{background:#E0A26B}
 .gt td.pos.sh{font-size:12px;width:34px}
+[hidden]{display:none!important}
+.rpick{padding:4px 14px 14px;margin-top:10px}.rpick h4{margin:12px 0 10px;display:flex;align-items:center;gap:8px;font:600 15px/1.2 var(--f-body)}
+.rgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.rgrid button{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:10px;padding:12px 10px;text-align:left;cursor:pointer;font:inherit}
+.rgrid button b{display:block;font-size:15px}.rgrid button small{color:var(--muted);font-size:12px}
+.rback{border:0;background:#fff;color:#1A3A8F;font:600 14px/1 var(--f-body);padding:10px 14px;border-radius:999px;cursor:pointer;margin-top:4px}
 .gnote{font-size:12px;color:var(--on-bg-muted);margin:2px 0 0}
 .slot{color:var(--muted);font-style:italic}
 .foot{font-size:12px;color:var(--on-bg-muted);text-align:center;margin-top:10px}
@@ -176,17 +182,17 @@ h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--coral);animation
 
 <script>
 const T = {
-  ru: { results:'Итоги', rNote:'Итоговые места: финалы и матчи за места, у кого не было матча за место — по таблице группы. «7–8» — места поделены (матча за 3-е место не было). В–П — победы и поражения за весь день.', rWait:'ещё играют', rDay:'День', groups:'Группы',  gPair:'Пара', gP:'И', gWL:'В–П', gG:'Геймы', gPts:'Очки', gNote:'Места по правилам BWF: победы, при равенстве двух пар — личная встреча, трёх и больше — разница геймов, затем очков. Официальные места — на сайте турнира.', players:'Игроки', pairs:'пар', ppl:'игроков', reserve:'запас', noEnt:'Заявок пока нет', all:'Матчи', fav:'★ Мои', any:'Все лиги', search:'Поиск игрока…', src:'Сайт турнира ↗',
+  ru: { results:'Итоги', rNote:'Итоговые места: финалы и матчи за места, у кого не было матча за место — по таблице группы. «7–8» — места поделены (матча за 3-е место не было). В–П — победы и поражения за весь день.', rWait:'ещё играют', rDay:'День', rPick:'Выбери вид и лигу', rBack:'← Все лиги', rMD:'Мужские пары', rWD:'Женские пары', rXD:'Смешанные пары', groups:'Группы',  gPair:'Пара', gP:'И', gWL:'В–П', gG:'Геймы', gPts:'Очки', gNote:'Места по правилам BWF: победы, при равенстве двух пар — личная встреча, трёх и больше — разница геймов, затем очков. Официальные места — на сайте турнира.', players:'Игроки', pairs:'пар', ppl:'игроков', reserve:'запас', noEnt:'Заявок пока нет', all:'Матчи', fav:'★ Мои', any:'Все лиги', search:'Поиск игрока…', src:'Сайт турнира ↗',
     upd:'Обновлено', live:'Сейчас на кортах', next:'Дальше', done:'Сыграно', court:'Корт',
     noData:'Расписания пока нет', noDataTxt:'Организаторы сейчас не показывают сетки и расписание. Как только они появятся на сайте турнира, страница подхватит их сама.',
     none:'Ничего не найдено', noFav:'Отметь игроков звёздочкой ☆ — их матчи появятся здесь.',
     err:'Не удалось обновить, показываю последние данные', hint:'☆ рядом с именем — добавить игрока в «Мои». Данные обновляются каждую минуту.' },
-  et: { results:'Tulemused', rNote:'Lõplikud kohad: finaalid ja kohamängud, kohamänguta paarid alagrupi tabeli järgi. „7–8“ — jagatud koht (3. koha mängu polnud). V–K — päeva võidud ja kaotused.', rWait:'veel käib', rDay:'Päev', groups:'Alagrupid',  gPair:'Paar', gP:'M', gWL:'V–K', gG:'Geimid', gPts:'Punktid', gNote:'Kohad BWF reeglite järgi: võidud, kahe võrdse paari puhul omavaheline mäng, kolme või enama puhul geimide, siis punktide vahe. Ametlikud kohad on turniiri lehel.', players:'Mängijad', pairs:'paari', ppl:'mängijat', reserve:'reserv', noEnt:'Registreerimisi veel pole', all:'Mängud', fav:'★ Minu', any:'Kõik liigad', search:'Otsi mängijat…', src:'Turniiri leht ↗',
+  et: { results:'Tulemused', rNote:'Lõplikud kohad: finaalid ja kohamängud, kohamänguta paarid alagrupi tabeli järgi. „7–8“ — jagatud koht (3. koha mängu polnud). V–K — päeva võidud ja kaotused.', rWait:'veel käib', rDay:'Päev', rPick:'Vali mänguliik ja liiga', rBack:'← Kõik liigad', rMD:'Meespaarismäng', rWD:'Naispaarismäng', rXD:'Segapaarismäng', groups:'Alagrupid',  gPair:'Paar', gP:'M', gWL:'V–K', gG:'Geimid', gPts:'Punktid', gNote:'Kohad BWF reeglite järgi: võidud, kahe võrdse paari puhul omavaheline mäng, kolme või enama puhul geimide, siis punktide vahe. Ametlikud kohad on turniiri lehel.', players:'Mängijad', pairs:'paari', ppl:'mängijat', reserve:'reserv', noEnt:'Registreerimisi veel pole', all:'Mängud', fav:'★ Minu', any:'Kõik liigad', search:'Otsi mängijat…', src:'Turniiri leht ↗',
     upd:'Uuendatud', live:'Praegu väljakul', next:'Järgmised', done:'Mängitud', court:'Väljak',
     noData:'Ajakava veel pole', noDataTxt:'Korraldajad ei näita praegu tabeleid ega ajakava. Kui need turniiri lehele ilmuvad, võtab see leht need ise üles.',
     none:'Midagi ei leitud', noFav:'Märgi mängijad tärniga ☆ — nende mängud ilmuvad siia.',
     err:'Uuendamine ebaõnnestus, näitan viimaseid andmeid', hint:'☆ nime kõrval — lisa mängija „Minu“ alla. Andmed uuenevad iga minut.' },
-  en: { results:'Results', rNote:'Final places: finals and placement matches; pairs without one are placed by their group table. “7–8” means a shared place (no 3rd-place match). W–L counts the whole day.', rWait:'still playing', rDay:'Day', groups:'Groups',  gPair:'Pair', gP:'P', gWL:'W–L', gG:'Games', gPts:'Points', gNote:'Places by BWF rules: wins; two tied pairs by head-to-head, three or more by game, then point difference. Official places are on the tournament site.', players:'Players', pairs:'pairs', ppl:'players', reserve:'reserve', noEnt:'No entries yet', all:'Matches', fav:'★ Mine', any:'All leagues', search:'Search player…', src:'Tournament site ↗',
+  en: { results:'Results', rNote:'Final places: finals and placement matches; pairs without one are placed by their group table. “7–8” means a shared place (no 3rd-place match). W–L counts the whole day.', rWait:'still playing', rDay:'Day', rPick:'Pick an event and league', rBack:'← All leagues', rMD:"Men's doubles", rWD:"Women's doubles", rXD:'Mixed doubles', groups:'Groups',  gPair:'Pair', gP:'P', gWL:'W–L', gG:'Games', gPts:'Points', gNote:'Places by BWF rules: wins; two tied pairs by head-to-head, three or more by game, then point difference. Official places are on the tournament site.', players:'Players', pairs:'pairs', ppl:'players', reserve:'reserve', noEnt:'No entries yet', all:'Matches', fav:'★ Mine', any:'All leagues', search:'Search player…', src:'Tournament site ↗',
     upd:'Updated', live:'On court now', next:'Coming up', done:'Played', court:'Court',
     noData:'No schedule yet', noDataTxt:'The organisers are not showing draws or the schedule right now. As soon as they are back on the tournament site, this page picks them up by itself.',
     none:'Nothing found', noFav:'Star players with ☆ and their matches show up here.',
@@ -237,6 +243,7 @@ function render(){
   $('evs').innerHTML = ['', 'MD','WD','XD'].map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===st.ev}">${e||'MD · WD · XD'}</button>`).join('');
   if (st.view==='players') return renderPlayers();
   if (st.view==='groups') return renderGroups();
+  $('evs').hidden = $('league').hidden = st.view==='results';
   if (st.view==='results') return renderResults();
   const d = st.data;
   $('upd').textContent = d ? (st.error ? t('err') : t('upd')) + ' ' + new Date(d.fetched).toLocaleTimeString('et-EE',{timeZone:'Europe/Tallinn',hour:'2-digit',minute:'2-digit'}) : '';
@@ -369,16 +376,21 @@ function renderResults(){
   $('upd').textContent = d ? t('upd')+' '+new Date(d.fetched).toLocaleTimeString('et-EE',{timeZone:'Europe/Tallinn',hour:'2-digit',minute:'2-digit'}) : '';
   if (!d) { Lst.innerHTML=''; return; }
   if (!d.matches.length) { Lst.innerHTML = `<div class="card empty"><b>${t('noData')}</b>${t('noDataTxt')}</div>`; return; }
-  const q=norm(st.q);
-  const res=finalPlaces(d.matches).filter(r=>(!st.ev||r.ev===st.ev)&&(!st.league||r.league===st.league))
+  const q=norm(st.q), all=finalPlaces(d.matches);
+  if (!q && !st.rsel) {
+    Lst.innerHTML = `<p class="gnote">${t('rPick')}</p>` + ['MD','WD','XD'].map(ev=>{ const ls=all.filter(r=>r.ev===ev).sort((a,b)=>LEAGUES.indexOf(a.league)-LEAGUES.indexOf(b.league));
+      return ls.length?`<div class="card rpick"><h4><span class="ev">${ev}</span>${t('r'+ev)}</h4><div class="rgrid">${ls.map(r=>`<button type="button" data-rs="${ev}|${esc(r.league)}"><b>${esc(r.league)}</b><small>${r.rows.length} ${t('pairs')}</small></button>`).join('')}</div></div>`:''; }).join('');
+    return;
+  }
+  const res=all.filter(r=>q || (r.ev===st.rsel.ev && r.league===st.rsel.league))
     .filter(r=>!q||r.rows.some(p=>p.names.some(n=>norm(n).includes(q))))
     .sort((a,b)=>(EVO[a.ev]-EVO[b.ev])||(LEAGUES.indexOf(a.league)-LEAGUES.indexOf(b.league)));
   if (!res.length) { Lst.innerHTML=`<div class="card empty">${t('none')}</div>`; return; }
-  Lst.innerHTML = `<p class="gnote">${t('rNote')}</p>` + res.map(r=>`<div class="card ent" style="margin-top:10px"><h4><span class="ev">${r.ev||''}</span>${esc(r.league)}<small>${r.done?r.rows.length+' '+t('pairs'):t('rWait')}</small></h4>
+  Lst.innerHTML = (st.rsel&&!q?`<button type="button" class="rback" data-rback="1">${t('rBack')}</button>`:'') + res.map(r=>`<div class="card ent" style="margin-top:10px"><h4><span class="ev">${r.ev||''}</span>${esc(r.league)}<small>${r.done?r.rows.length+' '+t('pairs'):t('rWait')}</small></h4>
     <table class="gt"><thead><tr><th></th><th>${t('gPair')}</th><th>${t('gWL')}</th></tr></thead><tbody>${
       r.rows.map(p=>{ const sh=p.to!==p.place; const cls=[!sh&&p.place<=3?'p'+p.place:'', p.names.some(n=>st.fav.has(n))?'fav':''].join(' ');
         return `<tr class="${cls}"><td class="pos${!sh&&p.place<=3?' medal':''}${sh?' sh':''}">${sh?p.place+'–'+p.to:`<span>${p.place}</span>`}</td><td class="pl">${p.names.map(esc).join('<br>')}</td><td class="w">${p.w}–${p.l}</td></tr>`; }).join('')
-    }</tbody></table></div>`).join('');
+    }</tbody></table></div>`).join('') + `<p class="gnote" style="margin-top:10px">${t('rNote')}</p>`;
 }
 
 async function loadEntries(force){
@@ -402,6 +414,8 @@ document.addEventListener('click', e => {
   if (b.dataset.l) { st.lang=b.dataset.l; store.set('lang',st.lang); }
   else if (b.dataset.v) { st.view=b.dataset.v; store.set('view',st.view); if (st.view==='players') loadEntries(); }
   else if (b.dataset.e!==undefined) { st.ev=b.dataset.e; store.set('ev',st.ev); }
+  else if (b.dataset.rs) { const [ev,league]=b.dataset.rs.split('|'); st.rsel={ev,league}; scrollTo(0,0); }
+  else if (b.dataset.rback) { st.rsel=null; }
   else if (b.dataset.n) { const n=b.dataset.n; st.fav.has(n)?st.fav.delete(n):st.fav.add(n); store.set('fav',[...st.fav]); }
   else if (b.id==='theme') { const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); const nx=cur==='dark'?'light':'dark'; document.documentElement.dataset.theme=nx; store.set('theme',nx); setThemeIcon(); return; }
   else return;
