@@ -241,9 +241,9 @@ function render(){
   $('q').placeholder = t('search'); $('src').textContent = t('src'); $('hint').textContent = t('hint');
   $('league').innerHTML = `<option value="">${t('any')}</option>` + LEAGUES.map(l=>`<option${l===st.league?' selected':''}>${l}</option>`).join('');
   $('evs').innerHTML = ['', 'MD','WD','XD'].map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===st.ev}">${e||'MD · WD · XD'}</button>`).join('');
+  $('evs').hidden = $('league').hidden = st.view==='results';
   if (st.view==='players') return renderPlayers();
   if (st.view==='groups') return renderGroups();
-  $('evs').hidden = $('league').hidden = st.view==='results';
   if (st.view==='results') return renderResults();
   const d = st.data;
   $('upd').textContent = d ? (st.error ? t('err') : t('upd')) + ' ' + new Date(d.fetched).toLocaleTimeString('et-EE',{timeZone:'Europe/Tallinn',hour:'2-digit',minute:'2-digit'}) : '';
